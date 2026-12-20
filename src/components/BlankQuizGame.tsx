@@ -135,7 +135,7 @@ export const BlankQuizGame: React.FC<BlankQuizGameProps> = ({
     if (index + 1 >= items.length) {
       const correctTotal = items.length - wrongCount;
       const isPerfect = wrongCount === 0;
-      const coinsEarned = correctTotal * 12 + maxCombo * 4 + (isPerfect ? 30 : 0);
+      const coinsEarned = correctTotal * 4 + Math.min(maxCombo, 6) + (isPerfect ? 10 : 0);
       const itemDropped = rollRandomItem(isPerfect);
       playFanfare(soundEnabled);
       setCatMood('happy');
@@ -394,7 +394,7 @@ export const BlankQuizGame: React.FC<BlankQuizGameProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className={`text-base font-bold ${isCorrect ? 'text-[#117856]' : 'text-[#C83757]'}`}>
-                      {isCorrect ? '答啱啦！加 12 金幣！' : `唔緊要！正確答案係「${current.answer.word}」`}
+                      {isCorrect ? '答啱啦！加 4 金幣！' : `唔緊要！正確答案係「${current.answer.word}」`}
                     </div>
                     <p className="text-sm text-[#4F3B3E] leading-relaxed">
                       {current.answer.meaning}

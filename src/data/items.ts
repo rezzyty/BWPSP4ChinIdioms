@@ -1,6 +1,7 @@
 import type { DailyReward, SpecialItem } from '../types';
 
 export const SPECIAL_ITEMS: SpecialItem[] = [
+  // ===== CONSUMABLE DROP / REWARD SNACKS & CHARMS =====
   {
     id: 'goldfish-biscuit',
     nameZh: '金魚小餅乾',
@@ -155,37 +156,245 @@ export const SPECIAL_ITEMS: SpecialItem[] = [
     happinessBoost: 45,
     color: '#FFE2E2',
   },
+
+  // ===== UNLOCKABLE WEARABLE ACCESSORIES (8) =====
+  {
+    id: 'acc-polka-bow',
+    nameZh: '粉紅波點領結',
+    nameEn: 'Polka Bow Tie',
+    icon: '🎀',
+    category: 'accessory',
+    rarity: 'common',
+    description: '戴喺頸上超甜美嘅粉紅蝴蝶結！',
+    happinessBoost: 15,
+    color: '#FFE6EF',
+    unlockCost: 50,
+  },
+  {
+    id: 'acc-cozy-scarf',
+    nameZh: '草莓針織頸巾',
+    nameEn: 'Berry Scarf',
+    icon: '🧣',
+    category: 'accessory',
+    rarity: 'common',
+    description: '暖呼呼的紅白間條冬天小頸巾。',
+    happinessBoost: 16,
+    color: '#FFE9E6',
+    unlockCost: 70,
+  },
+  {
+    id: 'acc-detective-beret',
+    nameZh: '文青小貝雷帽',
+    nameEn: 'Artist Beret',
+    icon: '👒',
+    category: 'accessory',
+    rarity: 'rare',
+    description: '戴上即刻變身可愛小畫家貓咪！',
+    happinessBoost: 20,
+    color: '#F5ECFF',
+    unlockCost: 90,
+  },
+  {
+    id: 'acc-cool-shades',
+    nameZh: '糖果太陽眼鏡',
+    nameEn: 'Candy Shades',
+    icon: '🕶️',
+    category: 'accessory',
+    rarity: 'rare',
+    description: '出街曬太陽必備，超級型格！',
+    happinessBoost: 22,
+    color: '#E9F4FF',
+    unlockCost: 100,
+  },
+  {
+    id: 'acc-pearl-necklace',
+    nameZh: '亮閃珍珠項鍊',
+    nameEn: 'Pearl Necklace',
+    icon: '📿',
+    category: 'accessory',
+    rarity: 'rare',
+    description: '高貴又精緻的小珍珠項鍊。',
+    happinessBoost: 24,
+    color: '#F7F3FF',
+    unlockCost: 110,
+  },
+  {
+    id: 'acc-sakura-wreath',
+    nameZh: '櫻花花環頭飾',
+    nameEn: 'Sakura Wreath',
+    icon: '🌸',
+    category: 'accessory',
+    rarity: 'epic',
+    description: '春天限定的粉紅花花頭環！',
+    happinessBoost: 30,
+    color: '#FFF0F5',
+    unlockCost: 140,
+  },
+  {
+    id: 'acc-magic-wings',
+    nameZh: '雲端天使小翼',
+    nameEn: 'Angel Wings',
+    icon: '🪽',
+    category: 'accessory',
+    rarity: 'epic',
+    description: '軟綿綿的夢幻白色小翅膀！',
+    happinessBoost: 35,
+    color: '#EEF6FF',
+    unlockCost: 180,
+  },
+  {
+    id: 'acc-gold-crown',
+    nameZh: '學霸寶石皇冠',
+    nameEn: 'Royal Crown',
+    icon: '👑',
+    category: 'accessory',
+    rarity: 'legendary',
+    description: '鑲有粉紅寶石的貓皇專屬皇冠！',
+    happinessBoost: 45,
+    color: '#FFF6D1',
+    unlockCost: 220,
+  },
+
+  // ===== UNLOCKABLE ROOM TOYS (8) =====
+  {
+    id: 'toy-plush-mouse',
+    nameZh: '毛絨老鼠仔',
+    nameEn: 'Plush Mouse',
+    icon: '🐭',
+    category: 'toy',
+    rarity: 'common',
+    description: '軟綿綿不會逃走的小灰鼠玩具。',
+    happinessBoost: 12,
+    color: '#F2F3F7',
+    unlockCost: 40,
+  },
+  {
+    id: 'toy-feather-wand',
+    nameZh: '羽毛逗貓棒',
+    nameEn: 'Feather Wand',
+    icon: '🪶',
+    category: 'toy',
+    rarity: 'common',
+    description: '搖兩搖貓咪就會跳起來追住玩！',
+    happinessBoost: 16,
+    color: '#E8F7F2',
+    unlockCost: 55,
+  },
+  {
+    id: 'toy-rainbow-ball',
+    nameZh: '彩虹彈力球',
+    nameEn: 'Rainbow Ball',
+    icon: '🏐',
+    category: 'toy',
+    rarity: 'rare',
+    description: '色彩繽紛會滾得飛快的小球。',
+    happinessBoost: 18,
+    color: '#FFF2E6',
+    unlockCost: 70,
+  },
+  {
+    id: 'toy-cardboard-ship',
+    nameZh: '紙箱太空船',
+    nameEn: 'Box Spaceship',
+    icon: '📦',
+    category: 'toy',
+    rarity: 'rare',
+    description: '貓咪最愛鑽進去探險的「太空船」！',
+    happinessBoost: 24,
+    color: '#F9EEDA',
+    unlockCost: 85,
+  },
+  {
+    id: 'toy-scratcher-board',
+    nameZh: '波浪貓抓板',
+    nameEn: 'Scratcher Lounge',
+    icon: '🪵',
+    category: 'toy',
+    rarity: 'rare',
+    description: '磨爪兼午睡兩用的超舒服抓板。',
+    happinessBoost: 20,
+    color: '#F5ECE2',
+    unlockCost: 95,
+  },
+  {
+    id: 'toy-bubble-maker',
+    nameZh: '夢幻泡泡機',
+    nameEn: 'Bubble Maker',
+    icon: '🫧',
+    category: 'toy',
+    rarity: 'epic',
+    description: '會飄出好多彩虹泡泡的派對神器！',
+    happinessBoost: 28,
+    color: '#E8F4FF',
+    unlockCost: 130,
+  },
+  {
+    id: 'toy-music-box',
+    nameZh: '星空八音盒',
+    nameEn: 'Starry Music Box',
+    icon: '🎵',
+    category: 'toy',
+    rarity: 'epic',
+    description: '播出溫柔搖籃曲哄貓咪睡覺。',
+    happinessBoost: 30,
+    color: '#F3EEFF',
+    unlockCost: 155,
+  },
+  {
+    id: 'toy-cat-tower',
+    nameZh: '豪華貓跳台',
+    nameEn: 'Deluxe Cat Tower',
+    icon: '🏰',
+    category: 'toy',
+    rarity: 'legendary',
+    description: '貓咪王國的夢幻高塔樂園！',
+    happinessBoost: 45,
+    color: '#FFF0F5',
+    unlockCost: 240,
+  },
 ];
 
 export const ITEM_BY_ID: Record<string, SpecialItem> = Object.fromEntries(
   SPECIAL_ITEMS.map((item) => [item.id, item])
 );
 
+export const UNLOCKABLE_ACCESSORIES = SPECIAL_ITEMS.filter(
+  (i) => i.category === 'accessory' && typeof i.unlockCost === 'number'
+);
+
+export const UNLOCKABLE_TOYS = SPECIAL_ITEMS.filter(
+  (i) => i.category === 'toy' && typeof i.unlockCost === 'number'
+);
+
+export const ALL_UNLOCKABLE_GEAR = [...UNLOCKABLE_ACCESSORIES, ...UNLOCKABLE_TOYS];
+
 export function rollRandomItem(bonusLuck = false): SpecialItem {
+  const dropPool = SPECIAL_ITEMS.filter((i) => typeof i.unlockCost !== 'number');
   const r = Math.random();
   let pool: SpecialItem[];
   if (bonusLuck ? r > 0.85 : r > 0.94) {
-    pool = SPECIAL_ITEMS.filter((i) => i.rarity === 'legendary');
+    pool = dropPool.filter((i) => i.rarity === 'legendary');
   } else if (bonusLuck ? r > 0.6 : r > 0.78) {
-    pool = SPECIAL_ITEMS.filter((i) => i.rarity === 'epic');
+    pool = dropPool.filter((i) => i.rarity === 'epic');
   } else if (bonusLuck ? r > 0.3 : r > 0.48) {
-    pool = SPECIAL_ITEMS.filter((i) => i.rarity === 'rare');
+    pool = dropPool.filter((i) => i.rarity === 'rare');
   } else {
-    pool = SPECIAL_ITEMS.filter((i) => i.rarity === 'common');
+    pool = dropPool.filter((i) => i.rarity === 'common');
   }
-  return pool[Math.floor(Math.random() * pool.length)];
+  const safePool = pool.length > 0 ? pool : dropPool;
+  return safePool[Math.floor(Math.random() * safePool.length)];
 }
 
 export const DAILY_REWARDS: DailyReward[] = [
-  { day: 1, coins: 40, itemId: 'goldfish-biscuit', bonusLabel: '金魚小餅乾 ×1' },
-  { day: 2, coins: 55, itemId: 'yarn-ball', bonusLabel: '草莓毛線球 ×1' },
-  { day: 3, coins: 70, itemId: 'tuna-sushi', bonusLabel: '三文魚壽司 ×1' },
-  { day: 4, coins: 85, itemId: 'boba-cup', bonusLabel: '珍珠奶茶杯 ×1' },
-  { day: 5, coins: 100, itemId: 'sakura-ribbon', bonusLabel: '櫻花蝴蝶結 ×1' },
-  { day: 6, coins: 120, itemId: 'egg-tart', bonusLabel: '酥皮蛋撻 ×1' },
+  { day: 1, coins: 20, itemId: 'goldfish-biscuit', bonusLabel: '金魚小餅乾 ×1' },
+  { day: 2, coins: 25, itemId: 'yarn-ball', bonusLabel: '草莓毛線球 ×1' },
+  { day: 3, coins: 35, itemId: 'tuna-sushi', bonusLabel: '三文魚壽司 ×1' },
+  { day: 4, coins: 45, itemId: 'boba-cup', bonusLabel: '珍珠奶茶杯 ×1' },
+  { day: 5, coins: 55, itemId: 'sakura-ribbon', bonusLabel: '櫻花蝴蝶結 ×1' },
+  { day: 6, coins: 65, itemId: 'egg-tart', bonusLabel: '酥皮蛋撻 ×1' },
   {
     day: 7,
-    coins: 220,
+    coins: 110,
     itemId: 'mini-crown',
     bonusLabel: '閃鑽小皇冠 ×1 ＋ 神秘加成',
     isGrandPrize: true,

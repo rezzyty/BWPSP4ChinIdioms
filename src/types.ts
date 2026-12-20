@@ -97,11 +97,12 @@ export interface SpecialItem {
   nameZh: string;
   nameEn: string;
   icon: string;
-  category: 'snack' | 'toy' | 'charm';
+  category: 'snack' | 'toy' | 'charm' | 'accessory';
   rarity: CatRarity;
   description: string;
   happinessBoost: number;
   color: string;
+  unlockCost?: number; // if set, can be permanently unlocked in the boutique
 }
 
 export interface Badge {
@@ -140,8 +141,10 @@ export interface ProgressState {
   unlockedCatIds: string[];
   activeCatId: string;
   catHappiness: Record<string, number>;
-  catEquippedItems: Record<string, string>; // catId -> itemId (charm/toy displayed)
-  inventory: Record<string, number>; // itemId -> count
+  catEquippedItems: Record<string, string>; // catId -> accessory/charm itemId displayed on cat
+  catEquippedToys: Record<string, string>; // catId -> toy itemId placed beside cat
+  unlockedGearIds: string[]; // permanently unlocked accessories & toys
+  inventory: Record<string, number>; // consumable snacks/dropped items -> count
   itemsCollectedTotal: number;
   itemsGivenTotal: number;
   idiomMastery: Record<string, number>; // idiomId -> correct count

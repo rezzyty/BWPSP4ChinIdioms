@@ -153,14 +153,14 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
           `答啱咗！「${lCard.text}」記住啦！`,
         ];
         setCatMessage(praiseList[Math.floor(Math.random() * praiseList.length)]);
-        setFloatPop({ id: Date.now(), text: `+${10 + Math.min(nextCombo * 2, 10)} 🪙` });
+        setFloatPop({ id: Date.now(), text: `+${3 + (nextCombo >= 3 ? 1 : 0)} 🪙` });
         window.setTimeout(() => setCatMood('idle'), 680);
 
         if (nextMatched.length === roundIdioms.length) {
           const isPerfect = mistakes === 0;
-          const baseCoins = roundIdioms.length * 10;
-          const comboBonus = nextMaxCombo * 4;
-          const perfectBonus = isPerfect ? 25 : 0;
+          const baseCoins = roundIdioms.length * 3;
+          const comboBonus = Math.min(nextMaxCombo, 5);
+          const perfectBonus = isPerfect ? 8 : 0;
           const totalCoins = baseCoins + comboBonus + perfectBonus;
           const itemDropped = rollRandomItem(isPerfect);
           playFanfare(soundEnabled);

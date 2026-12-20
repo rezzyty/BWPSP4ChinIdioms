@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Coins,
   Gift,
@@ -24,7 +24,7 @@ import type {
 } from './types';
 import { IDIOMS } from './data/idioms';
 import { CAT_BY_ID, CAT_SPECIES, RARITY_META } from './data/cats';
-import { DAILY_REWARDS, ITEM_BY_ID } from './data/items';
+import { ALL_UNLOCKABLE_GEAR, DAILY_REWARDS, ITEM_BY_ID } from './data/items';
 import { BADGE_BY_ID, evaluateNewlyUnlockedBadges } from './data/badges';
 import { CatAvatar } from './components/CatAvatar';
 import { MatchingGame } from './components/MatchingGame';
@@ -35,10 +35,12 @@ import { MistakeReview } from './components/MistakeReview';
 import { CatSanctuary } from './components/CatSanctuary';
 import { CollectionHub } from './components/CollectionHub';
 import { DailyBonusModal } from './components/DailyBonusModal';
+import { SecretCornerModal } from './components/SecretCornerModal';
 import {
   getTodayKey,
   getYesterdayKey,
   loadProgress,
+  resetProgress,
   saveProgress,
 } from './utils/storage';
 import {
@@ -56,9 +58,11 @@ export default function App() {
   const [activePractice, setActivePractice] = useState<PracticeType | null>(null);
   const [selectedDeck, setSelectedDeck] = useState<IdiomDeck>('set1');
   const [showDailyModal, setShowDailyModal] = useState(false);
+  const [showSecretCorner, setShowSecretCorner] = useState(false);
   const [unlockedRevealCat, setUnlockedRevealCat] = useState<CatSpecies | null>(null);
   const [toasts, setToasts] = useState<CelebrationToast[]>([]);
   const [heroMood, setHeroMood] = useState<'idle' | 'happy'>('idle');
+  const secretTapRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
 
   const activeCat = CAT_BY_ID[progress.activeCatId] || CAT_SPECIES[0];
   const term1Idioms = IDIOMS.filter((i) => i.deck === 'set1');
@@ -117,6 +121,34 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [mode, activePractice]);
+
+  // Secret shortcut: Ctrl+Shift+M (or Cmd+Shift+M)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        setShowSecretCorner((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleSecretFooterTap = () => {
+    const now = Date.now();
+    if (now - secretTapRef.current.lastAt > 2500) {
+      secretTapRef.current = { count: 1, lastAt: now };
+    } else {
+      secretTapRef.current = {
+        count: secretTapRef.current.count + 1,
+        lastAt: now,
+      };
+    }
+    if (secretTapRef.current.count >= 5) {
+      secretTapRef.current = { count: 0, lastAt: 0 };
+      setShowSecretCorner(true);
+    }
+  };
 
   const navigate = (nextMode: GameMode, practice: PracticeType | null = null) => {
     playButtonClick(progress.soundEnabled);
@@ -377,6 +409,142 @@ export default function App() {
     });
   };
 
+  const handleUnlockGear = (item: SpecialItem) => {
+    const cost = item.unlockCost || 0;
+    if (progress.unlockedGearIds.includes(item.id) || progress.coins < cost) return;
+    playCoin(progress.soundEnabled);
+    updateProgress((prev) => ({
+      ...prev,
+      coins: prev.coins - cost,
+      unlockedGearIds: [...prev.unlockedGearIds, item.id],
+      itemsCollectedTotal: prev.itemsCollectedTotal + 1,
+      catEquippedItems:
+        item.category === 'accessory'
+          ? { ...prev.catEquippedItems, [prev.activeCatId]: item.id }
+          : prev.catEquippedItems,
+      catEquippedToys:
+        item.category === 'toy'
+          ? { ...prev.catEquippedToys, [prev.activeCatId]: item.id }
+          : prev.catEquippedToys,
+    }));
+    pushToast({
+      title: `成功解鎖：${item.nameZh}`,
+      subtitle: item.category === 'accessory' ? '可以去貓咪屋幫貓咪穿戴啦！' : '已擺放喺貓咪屋陪佢玩！',
+      kind: 'item',
+      icon: item.icon,
+    });
+  };
+
+  const handleEquipGear = (
+    catId: string,
+    item: SpecialItem | null,
+    slot: 'accessory' | 'toy'
+  ) => {
+    playButtonClick(progress.soundEnabled);
+    updateProgress((prev) => {
+      if (slot === 'accessory') {
+        const next = { ...prev.catEquippedItems };
+        if (item) next[catId] = item.id;
+        else delete next[catId];
+        return { ...prev, catEquippedItems: next };
+      }
+      const next = { ...prev.catEquippedToys };
+      if (item) next[catId] = item.id;
+      else delete next[catId];
+      return { ...prev, catEquippedToys: next };
+    });
+  };
+
+  // ===== Secret Corner Actions =====
+  const handleChargeCoins = (amount: number) => {
+    playCoin(progress.soundEnabled);
+    updateProgress((prev) => ({
+      ...prev,
+      coins: prev.coins + amount,
+      totalCoinsEarned: prev.totalCoinsEarned + amount,
+    }));
+    pushToast({
+      title: `已儲值 +${amount} 金幣`,
+      subtitle: '秘密角落已完成操作',
+      kind: 'coin',
+      icon: '🪙',
+    });
+  };
+
+  const handleResetCoins = (target: number) => {
+    updateProgress((prev) => ({ ...prev, coins: target }));
+    pushToast({
+      title: `金幣已重設為 ${target}`,
+      subtitle: '秘密角落已完成操作',
+      kind: 'info',
+      icon: '🔄',
+    });
+  };
+
+  const handleSecretUnlockCat = (catId: string) => {
+    const cat = CAT_BY_ID[catId];
+    if (!cat || progress.unlockedCatIds.includes(catId)) return;
+    playUnlockCat(progress.soundEnabled);
+    updateProgress((prev) => ({
+      ...prev,
+      unlockedCatIds: [...prev.unlockedCatIds, catId],
+      catHappiness: { ...prev.catHappiness, [catId]: 85 },
+    }));
+    pushToast({
+      title: `已解鎖：${cat.nameZh}`,
+      subtitle: '快啲去貓咪屋搵佢玩！',
+      kind: 'cat',
+      icon: '🐱',
+    });
+  };
+
+  const handleUnlockAllCats = () => {
+    playUnlockCat(progress.soundEnabled);
+    updateProgress((prev) => {
+      const nextHappy = { ...prev.catHappiness };
+      CAT_SPECIES.forEach((c) => {
+        if (nextHappy[c.id] === undefined) nextHappy[c.id] = 85;
+      });
+      return {
+        ...prev,
+        unlockedCatIds: CAT_SPECIES.map((c) => c.id),
+        catHappiness: nextHappy,
+      };
+    });
+    pushToast({
+      title: '已解鎖全部 36 隻貓咪！',
+      subtitle: '歡迎來到貓咪王國！',
+      kind: 'cat',
+      icon: '🌈',
+    });
+  };
+
+  const handleUnlockAllGear = () => {
+    playCoin(progress.soundEnabled);
+    updateProgress((prev) => ({
+      ...prev,
+      unlockedGearIds: ALL_UNLOCKABLE_GEAR.map((g) => g.id),
+    }));
+    pushToast({
+      title: '已解鎖全部飾品與玩具！',
+      subtitle: '快啲去貓咪屋幫佢哋打扮啦！',
+      kind: 'item',
+      icon: '🎀',
+    });
+  };
+
+  const handleResetAllProgress = () => {
+    const fresh = resetProgress();
+    setProgress(fresh);
+    setShowSecretCorner(false);
+    pushToast({
+      title: '已重設全部遊戲資料',
+      subtitle: '重新開始貓咪成語冒險！',
+      kind: 'info',
+      icon: '🐾',
+    });
+  };
+
   const featuredCats = [
     CAT_BY_ID['sakura-mochi'],
     CAT_BY_ID['hk-milk-tea'],
@@ -536,6 +704,7 @@ export default function App() {
                     size={190}
                     mood={heroMood}
                     equippedItemId={progress.catEquippedItems[activeCat.id]}
+                    equippedToyId={progress.catEquippedToys[activeCat.id]}
                     interactive
                     onClick={() => {
                       playMeow(progress.soundEnabled, activeCat.meowPitch);
@@ -997,6 +1166,8 @@ export default function App() {
             progress={progress}
             onSetActiveCat={handleSetActiveCat}
             onGiveItem={handleGiveItem}
+            onUnlockGear={handleUnlockGear}
+            onEquipGear={handleEquipGear}
             onGoToShop={() => navigate('collection')}
           />
         )}
@@ -1029,10 +1200,15 @@ export default function App() {
         )}
       </main>
 
-      {/* Quiet cheerful footer */}
+      {/* Quiet cheerful footer — tap title 5 times quickly to open Secret Corner */}
       <footer className="border-t border-[#F4DFD0] bg-white/60 mt-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-[#9A7F83]">
-          <span>貓咪成語樂園 · 香港小學四年級中文成語互動練習</span>
+          <span
+            onClick={handleSecretFooterTap}
+            className="select-none cursor-default"
+          >
+            貓咪成語樂園 · 香港小學四年級中文成語互動練習
+          </span>
           <span>學習進度會自動保存在此裝置</span>
         </div>
       </footer>
@@ -1043,6 +1219,19 @@ export default function App() {
         progress={progress}
         onClaim={handleClaimDaily}
         onClose={() => setShowDailyModal(false)}
+      />
+
+      {/* Hidden Secret Corner Modal */}
+      <SecretCornerModal
+        open={showSecretCorner}
+        progress={progress}
+        onClose={() => setShowSecretCorner(false)}
+        onChargeCoins={handleChargeCoins}
+        onResetCoins={handleResetCoins}
+        onUnlockCat={handleSecretUnlockCat}
+        onUnlockAllCats={handleUnlockAllCats}
+        onUnlockAllGear={handleUnlockAllGear}
+        onResetAllProgress={handleResetAllProgress}
       />
 
       {/* New Cat Unlocked Celebration Modal */}

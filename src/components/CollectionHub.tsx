@@ -180,6 +180,7 @@ export const CollectionHub: React.FC<CollectionHubProps> = ({
                         size={104}
                         locked={!owned}
                         equippedItemId={progress.catEquippedItems[cat.id]}
+                        equippedToyId={progress.catEquippedToys[cat.id]}
                         interactive={owned}
                         onClick={owned ? () => playMeow(progress.soundEnabled, cat.meowPitch) : undefined}
                       />

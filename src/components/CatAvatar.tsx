@@ -8,6 +8,7 @@ interface CatAvatarProps {
   mood?: 'idle' | 'happy' | 'oops' | 'sleepy';
   locked?: boolean;
   equippedItemId?: string;
+  equippedToyId?: string;
   interactive?: boolean;
   onClick?: () => void;
   className?: string;
@@ -24,12 +25,15 @@ export const CatAvatar: React.FC<CatAvatarProps> = ({
   mood = 'idle',
   locked = false,
   equippedItemId,
+  equippedToyId,
   interactive = false,
   onClick,
   className = '',
 }) => {
   const uid = React.useId().replace(/:/g, '');
   const equipped = equippedItemId ? ITEM_BY_ID[equippedItemId] : undefined;
+  const equippedToy = equippedToyId ? ITEM_BY_ID[equippedToyId] : undefined;
+  const hasCustomWearable = Boolean(equippedItemId && equippedItemId.startsWith('acc-'));
 
   const animClass =
     mood === 'happy'
@@ -573,7 +577,13 @@ export const CatAvatar: React.FC<CatAvatarProps> = ({
         <ellipse cx="60" cy="108" rx="30" ry="6.5" fill="rgba(61,43,46,0.1)" />
 
         {/* Back wings if applicable */}
-        {cat.accessory === 'wings' && renderAccessory()}
+        {cat.accessory === 'wings' && !hasCustomWearable && renderAccessory()}
+        {equippedItemId === 'acc-magic-wings' && !locked && (
+          <g fill="#FFFFFF" stroke="#8AB3FF" strokeWidth="2.2" opacity="0.98">
+            <path d="M35 76 C10 64, 8 88, 28 92 C18 96, 23 102, 38 95 Z" />
+            <path d="M85 76 C110 64, 112 88, 92 92 C102 96, 97 102, 82 95 Z" />
+          </g>
+        )}
 
         {/* Tail */}
         {renderTail()}
@@ -625,8 +635,76 @@ export const CatAvatar: React.FC<CatAvatarProps> = ({
         {/* Cute nose */}
         <ellipse cx="60" cy="56.5" rx="3.2" ry="2.2" fill={cat.noseColor} />
 
-        {/* Accessory (skip wings since already behind body) */}
-        {cat.accessory !== 'wings' && renderAccessory()}
+        {/* Base Accessory (skip wings since already behind body) */}
+        {cat.accessory !== 'wings' && !hasCustomWearable && renderAccessory()}
+
+        {/* Unlocked Custom Wearable Accessories rendered directly on the cat! */}
+        {!locked && equippedItemId === 'acc-polka-bow' && (
+          <g transform="translate(60, 74)">
+            <path d="M-13 -5 L0 0 L-13 6 Z" fill="#F25C78" stroke="#463136" strokeWidth="1.8" strokeLinejoin="round" />
+            <path d="M13 -5 L0 0 L13 6 Z" fill="#F25C78" stroke="#463136" strokeWidth="1.8" strokeLinejoin="round" />
+            <circle cx="-7" cy="0" r="1.6" fill="#FFFFFF" />
+            <circle cx="7" cy="0" r="1.6" fill="#FFFFFF" />
+            <circle cx="0" cy="0.5" r="3.4" fill="#FFD1DC" stroke="#463136" strokeWidth="1.6" />
+          </g>
+        )}
+        {!locked && equippedItemId === 'acc-cozy-scarf' && (
+          <g>
+            <path d="M37 69 Q60 80 83 69 L81 79 Q60 88 39 79 Z" fill="#E84B68" stroke="#463136" strokeWidth="1.8" strokeLinejoin="round" />
+            <path d="M46 73 L46 81 M56 75 L56 83 M66 75 L66 83 M75 73 L75 81" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.85" />
+            <path d="M68 77 L74 93 L64 94 L61 79 Z" fill="#E84B68" stroke="#463136" strokeWidth="1.8" strokeLinejoin="round" />
+            <path d="M65 86 L72 86" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.85" />
+          </g>
+        )}
+        {!locked && equippedItemId === 'acc-detective-beret' && (
+          <g>
+            <ellipse cx="55" cy="23" rx="22" ry="8.5" transform="rotate(-11 55 23)" fill="#9E74F5" stroke="#463136" strokeWidth="2" />
+            <circle cx="52" cy="14" r="3.2" fill="#9E74F5" stroke="#463136" strokeWidth="1.8" />
+          </g>
+        )}
+        {!locked && equippedItemId === 'acc-cool-shades' && (
+          <g>
+            <rect x="35" y="44" width="21" height="13" rx="6" fill="#3D5AFE" stroke="#463136" strokeWidth="1.8" />
+            <rect x="64" y="44" width="21" height="13" rx="6" fill="#F25C78" stroke="#463136" strokeWidth="1.8" />
+            <path d="M56 50 L64 50" stroke="#463136" strokeWidth="2.4" />
+            <path d="M39 48 L46 48" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
+            <path d="M68 48 L75 48" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
+          </g>
+        )}
+        {!locked && equippedItemId === 'acc-pearl-necklace' && (
+          <g fill="#FFFFFF" stroke="#B7A3C8" strokeWidth="1.2">
+            {[42, 48, 54, 60, 66, 72, 78].map((cx, i) => (
+              <circle key={cx} cx={cx} cy={72 + Math.sin((i / 6) * Math.PI) * 7} r={i === 3 ? 4.2 : 3.2} />
+            ))}
+          </g>
+        )}
+        {!locked && equippedItemId === 'acc-sakura-wreath' && (
+          <g>
+            <path d="M34 31 Q60 22 86 31" fill="none" stroke="#53B878" strokeWidth="3" strokeLinecap="round" />
+            {[
+              { x: 40, y: 29 },
+              { x: 52, y: 25 },
+              { x: 65, y: 24.5 },
+              { x: 78, y: 28 },
+            ].map((pt, i) => (
+              <g key={i} transform={`translate(${pt.x}, ${pt.y})`}>
+                <circle cx="0" cy="-3.5" r="3" fill="#FFA8C0" />
+                <circle cx="3.5" cy="0" r="3" fill="#FFC0D2" />
+                <circle cx="-3.5" cy="0" r="3" fill="#FFC0D2" />
+                <circle cx="0" cy="3.5" r="3" fill="#FFA8C0" />
+                <circle cx="0" cy="0" r="2.2" fill="#FFE066" />
+              </g>
+            ))}
+          </g>
+        )}
+        {!locked && equippedItemId === 'acc-gold-crown' && (
+          <g transform="translate(60, 20)">
+            <path d="M-16 8 L-18 -8 L-7 0 L0 -12 L7 0 L18 -8 L16 8 Z" fill="#FFD14C" stroke="#463136" strokeWidth="2.1" strokeLinejoin="round" />
+            <circle cx="0" cy="-1" r="2.8" fill="#F25C78" />
+            <circle cx="-10" cy="2" r="2" fill="#4D88F7" />
+            <circle cx="10" cy="2" r="2" fill="#18A87A" />
+          </g>
+        )}
 
         {/* Happy sparkle pops */}
         {mood === 'happy' && !locked && (
@@ -645,12 +723,21 @@ export const CatAvatar: React.FC<CatAvatarProps> = ({
         </span>
       )}
 
-      {!locked && equipped && (
+      {!locked && equipped && !hasCustomWearable && (
         <span
           className="absolute -bottom-1 -right-0.5 text-lg drop-shadow-sm bg-white/95 rounded-full w-7 h-7 flex items-center justify-center border border-[#F4DFD0]"
           title={`已裝備：${equipped.nameZh}`}
         >
           {equipped.icon}
+        </span>
+      )}
+
+      {!locked && equippedToy && (
+        <span
+          className="absolute -bottom-1 -left-1 text-lg drop-shadow-sm bg-white/95 rounded-full w-7 h-7 flex items-center justify-center border border-[#F4DFD0]"
+          title={`最愛玩具：${equippedToy.nameZh}`}
+        >
+          {equippedToy.icon}
         </span>
       )}
     </div>

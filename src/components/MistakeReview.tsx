@@ -127,8 +127,8 @@ export const MistakeReview: React.FC<MistakeReviewProps> = ({
       playCorrect(soundEnabled, clearedInSession.length + 1);
       setCatMood('happy');
       setClearedInSession((prev) => [...prev, current.idiom.id]);
-      setCoinsWon((c) => c + 10);
-      onResolveMistake(current.idiom.id, 10);
+      setCoinsWon((c) => c + 3);
+      onResolveMistake(current.idiom.id, 3);
     } else {
       playWrong(soundEnabled);
       setCatMood('oops');
@@ -292,7 +292,7 @@ export const MistakeReview: React.FC<MistakeReviewProps> = ({
                 <div>
                   <div className={`font-bold ${isCorrect ? 'text-[#117856]' : 'text-[#C83757]'}`}>
                     {isCorrect
-                      ? '太棒喇！已自動移出錯題本，仲賞你 +10 金幣！'
+                      ? '太棒喇！已自動移出錯題本，仲賞你 +3 金幣！'
                       : `唔緊要，記住正確答案係「${current.idiom.word}」！`}
                   </div>
                   <p className="text-sm text-[#4F3B3E] mt-1">

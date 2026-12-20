@@ -108,7 +108,7 @@ export const SynonymGame: React.FC<SynonymGameProps> = ({
     if (index + 1 >= items.length) {
       const correctTotal = items.length - wrongCount;
       const isPerfect = wrongCount === 0;
-      const coinsEarned = correctTotal * 11 + maxCombo * 3 + (isPerfect ? 25 : 0);
+      const coinsEarned = correctTotal * 3 + Math.min(maxCombo, 6) + (isPerfect ? 8 : 0);
       const itemDropped = rollRandomItem(isPerfect);
       playFanfare(soundEnabled);
       setSummary({ coins: coinsEarned, item: itemDropped, isPerfect, correctTotal });
