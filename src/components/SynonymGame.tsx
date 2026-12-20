@@ -20,6 +20,7 @@ interface SynonymGameProps {
     isPerfect: boolean;
     mode: 'synonyms';
   }) => void;
+  onMistake: (idiomId: string, source: 'synonyms', sentence?: string) => void;
   onBack: () => void;
 }
 
@@ -44,6 +45,7 @@ export const SynonymGame: React.FC<SynonymGameProps> = ({
   soundEnabled,
   equippedItemId,
   onRoundComplete,
+  onMistake,
   onBack,
 }) => {
   const [items, setItems] = useState<SynRoundItem[]>([]);
@@ -98,6 +100,7 @@ export const SynonymGame: React.FC<SynonymGameProps> = ({
       setWrongCount((w) => w + 1);
       setCatMood('oops');
       playWrong(soundEnabled);
+      onMistake(current.prompt.idiomId, 'synonyms');
     }
   };
 

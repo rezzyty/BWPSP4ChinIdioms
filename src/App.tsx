@@ -31,6 +31,7 @@ import { MatchingGame } from './components/MatchingGame';
 import { BlankQuizGame } from './components/BlankQuizGame';
 import { SynonymGame } from './components/SynonymGame';
 import { StudyCards } from './components/StudyCards';
+import { MistakeReview } from './components/MistakeReview';
 import { CatSanctuary } from './components/CatSanctuary';
 import { CollectionHub } from './components/CollectionHub';
 import { DailyBonusModal } from './components/DailyBonusModal';
@@ -65,6 +66,7 @@ export default function App() {
   const term1Mastered = term1Idioms.filter((i) => (progress.idiomMastery[i.id] || 0) >= 1).length;
   const term2Mastered = term2Idioms.filter((i) => (progress.idiomMastery[i.id] || 0) >= 1).length;
   const masteredCount = term1Mastered + term2Mastered;
+  const mistakeCount = Object.keys(progress.mistakes).length;
 
   const pushToast = useCallback((toast: Omit<CelebrationToast, 'id'>) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -172,6 +174,76 @@ export default function App() {
       }
     },
     [updateProgress, pushToast, activeCat.nameZh]
+  );
+
+  const handleMistake = useCallback(
+    (idiomId: string, source: PracticeType, sentence?: string) => {
+      updateProgress((prev) => {
+        const existing = prev.mistakes[idiomId];
+        const nextSources = existing
+          ? Array.from(new Set([...existing.sources, source]))
+          : [source];
+        return {
+          ...prev,
+          mistakes: {
+            ...prev.mistakes,
+            [idiomId]: {
+              idiomId,
+              wrongCount: (existing?.wrongCount || 0) + 1,
+              sources: nextSources,
+              lastSentence: sentence || existing?.lastSentence,
+              lastWrongAt: Date.now(),
+            },
+          },
+        };
+      });
+    },
+    [updateProgress]
+  );
+
+  const handleResolveMistake = useCallback(
+    (idiomId: string, awardCoins = 0) => {
+      updateProgress((prev) => {
+        const nextMistakes = { ...prev.mistakes };
+        delete nextMistakes[idiomId];
+        const nextMastery = { ...prev.idiomMastery };
+        if (awardCoins > 0) {
+          nextMastery[idiomId] = (nextMastery[idiomId] || 0) + 1;
+        }
+        return {
+          ...prev,
+          mistakes: nextMistakes,
+          idiomMastery: nextMastery,
+          coins: prev.coins + awardCoins,
+          totalCoinsEarned: prev.totalCoinsEarned + awardCoins,
+        };
+      });
+      if (awardCoins > 0) {
+        playCoin(progress.soundEnabled);
+      }
+    },
+    [updateProgress, progress.soundEnabled]
+  );
+
+  const handleClearAllMistakes = useCallback(
+    (deck: IdiomDeck) => {
+      updateProgress((prev) => {
+        if (deck === 'all') {
+          return { ...prev, mistakes: {} };
+        }
+        const nextMistakes = { ...prev.mistakes };
+        IDIOMS.filter((i) => i.deck === deck).forEach((i) => {
+          delete nextMistakes[i.id];
+        });
+        return { ...prev, mistakes: nextMistakes };
+      });
+      pushToast({
+        title: '已清空錯題',
+        subtitle: '繼續挑戰賺取更多金幣吧！',
+        kind: 'info',
+      });
+    },
+    [updateProgress, pushToast]
   );
 
   const handleClaimDaily = () => {
@@ -315,6 +387,7 @@ export default function App() {
   const navItems: { id: GameMode; label: string }[] = [
     { id: 'home', label: '首頁' },
     { id: 'play', label: '玩成語' },
+    { id: 'review', label: mistakeCount > 0 ? `錯題本 (${mistakeCount})` : '錯題本' },
     { id: 'cats', label: '貓咪屋' },
     { id: 'collection', label: '圖鑑徽章' },
     { id: 'study', label: '温習卡' },
@@ -502,12 +575,12 @@ export default function App() {
                   action: () => navigate('collection'),
                 },
                 {
-                  label: '最高連擊',
-                  value: `${progress.bestCombo} 次`,
-                  sub: '答對越連越多獎賞',
-                  accent: '#F5A623',
-                  bg: '#FFF7DF',
-                  action: () => navigate('play'),
+                  label: '待重溫錯題',
+                  value: `${mistakeCount} 個`,
+                  sub: mistakeCount > 0 ? '點我針對性重溫' : '全部答啱無錯題！',
+                  accent: mistakeCount > 0 ? '#D6405D' : '#18A87A',
+                  bg: mistakeCount > 0 ? '#FFF0F3' : '#EAFBF3',
+                  action: () => navigate('review'),
                 },
                 {
                   label: '成就徽章',
@@ -871,6 +944,7 @@ export default function App() {
                 voiceLang={progress.voiceLang}
                 equippedItemId={progress.catEquippedItems[activeCat.id]}
                 onRoundComplete={handleRoundComplete}
+                onMistake={handleMistake}
                 onBack={() => setActivePractice(null)}
               />
             ) : activePractice === 'blanks' ? (
@@ -882,6 +956,7 @@ export default function App() {
                 voiceLang={progress.voiceLang}
                 equippedItemId={progress.catEquippedItems[activeCat.id]}
                 onRoundComplete={handleRoundComplete}
+                onMistake={handleMistake}
                 onBack={() => setActivePractice(null)}
               />
             ) : (
@@ -892,10 +967,28 @@ export default function App() {
                 soundEnabled={progress.soundEnabled}
                 equippedItemId={progress.catEquippedItems[activeCat.id]}
                 onRoundComplete={handleRoundComplete}
+                onMistake={handleMistake}
                 onBack={() => setActivePractice(null)}
               />
             )}
           </div>
+        )}
+
+        {/* ===== MISTAKE REVIEW HUB ===== */}
+        {mode === 'review' && (
+          <MistakeReview
+            mistakes={progress.mistakes}
+            activeCat={activeCat}
+            soundEnabled={progress.soundEnabled}
+            voiceLang={progress.voiceLang}
+            equippedItemId={progress.catEquippedItems[activeCat.id]}
+            onResolveMistake={handleResolveMistake}
+            onClearAllMistakes={handleClearAllMistakes}
+            onGoPlay={(nextDeck) => {
+              setSelectedDeck(nextDeck);
+              navigate('play');
+            }}
+          />
         )}
 
         {/* ===== CAT SANCTUARY ===== */}

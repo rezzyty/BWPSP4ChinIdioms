@@ -21,6 +21,7 @@ interface MatchingGameProps {
     isPerfect: boolean;
     mode: 'matching';
   }) => void;
+  onMistake: (idiomId: string, source: 'matching', sentence?: string) => void;
   onBack: () => void;
 }
 
@@ -49,6 +50,7 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
   voiceLang,
   equippedItemId,
   onRoundComplete,
+  onMistake,
   onBack,
 }) => {
   const [pairCount, setPairCount] = useState<4 | 6 | 8>(6);
@@ -178,7 +180,14 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
         setWrongPair({ left: leftId, right: rightId });
         setCatMood('oops');
         playWrong(soundEnabled);
-        setCatMessage('差少少咋！再細心睇多次解釋試下～');
+        onMistake(
+          lCard.idiomId,
+          'matching',
+          matchMode === 'sentence'
+            ? roundIdioms.find((i) => i.id === lCard.idiomId)?.exampleBlank
+            : undefined
+        );
+        setCatMessage('差少少咋！已幫你記低喺「錯題本」，再試一次啦～');
         window.setTimeout(() => {
           setWrongPair(null);
           setSelectedLeft(null);
@@ -187,7 +196,7 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
         }, 560);
       }
     },
-    [leftCards, rightCards, combo, maxCombo, matchedIds, roundIdioms.length, mistakes, soundEnabled, activeCat.favoritePhrase, onRoundComplete]
+    [leftCards, rightCards, combo, maxCombo, matchedIds, roundIdioms, mistakes, soundEnabled, activeCat.favoritePhrase, onRoundComplete, onMistake, matchMode]
   );
 
   const handleSelectLeft = (card: MatchCard) => {

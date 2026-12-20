@@ -21,6 +21,7 @@ interface BlankQuizGameProps {
     isPerfect: boolean;
     mode: 'blanks';
   }) => void;
+  onMistake: (idiomId: string, source: 'blanks', sentence?: string) => void;
   onBack: () => void;
 }
 
@@ -47,6 +48,7 @@ export const BlankQuizGame: React.FC<BlankQuizGameProps> = ({
   voiceLang,
   equippedItemId,
   onRoundComplete,
+  onMistake,
   onBack,
 }) => {
   const [questionCount, setQuestionCount] = useState<6 | 8 | 10>(8);
@@ -124,6 +126,7 @@ export const BlankQuizGame: React.FC<BlankQuizGameProps> = ({
       setWrongCount((w) => w + 1);
       setCatMood('oops');
       playWrong(soundEnabled);
+      onMistake(current.answer.id, 'blanks', current.question.sentence);
     }
   };
 

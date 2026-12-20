@@ -31,6 +31,7 @@ export function createDefaultProgress(): ProgressState {
     itemsCollectedTotal: 2,
     itemsGivenTotal: 0,
     idiomMastery: {},
+    mistakes: {},
     completedMatches: 0,
     completedQuizzes: 0,
     completedSynonyms: 0,
@@ -59,6 +60,7 @@ export function loadProgress(): ProgressState {
       catEquippedItems: { ...(parsed.catEquippedItems || {}) },
       inventory: { ...(parsed.inventory || {}) },
       idiomMastery: { ...(parsed.idiomMastery || {}) },
+      mistakes: { ...(parsed.mistakes || {}) },
       unlockedCatIds: Array.isArray(parsed.unlockedCatIds) && parsed.unlockedCatIds.length > 0
         ? Array.from(new Set(['orange-tabby', ...parsed.unlockedCatIds]))
         : ['orange-tabby'],

@@ -122,9 +122,17 @@ export interface DailyReward {
   isGrandPrize?: boolean;
 }
 
-export type GameMode = 'home' | 'play' | 'cats' | 'collection' | 'study';
+export type GameMode = 'home' | 'play' | 'review' | 'cats' | 'collection' | 'study';
 
 export type PracticeType = 'matching' | 'blanks' | 'synonyms';
+
+export interface MistakeRecord {
+  idiomId: string;
+  wrongCount: number;
+  sources: PracticeType[];
+  lastSentence?: string;
+  lastWrongAt: number;
+}
 
 export interface ProgressState {
   coins: number;
@@ -137,6 +145,7 @@ export interface ProgressState {
   itemsCollectedTotal: number;
   itemsGivenTotal: number;
   idiomMastery: Record<string, number>; // idiomId -> correct count
+  mistakes: Record<string, MistakeRecord>; // idiomId -> mistake history for targeted review
   completedMatches: number;
   completedQuizzes: number;
   completedSynonyms: number;
